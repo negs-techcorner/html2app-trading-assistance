@@ -1039,6 +1039,18 @@
     margin-top:4px;
   }
   #sd-verdict{align-items:flex-start;}
+  .sd-neighbors{margin-top:10px;}
+  .sd-neighbors:empty{display:none;}
+  .sd-nb-title{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint-solid);margin-bottom:6px;}
+  .sd-nb-row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;padding:7px 10px;border-left:3px solid var(--rule);border-radius:3px;margin-bottom:4px;background:var(--note-gold-bg);font-family:var(--mono);}
+  .sd-nb-row.supply{border-left-color:var(--sell);}
+  .sd-nb-row.demand{border-left-color:var(--buy);}
+  .sd-nb-tag{font-size:10.5px;font-weight:700;min-width:104px;}
+  .sd-nb-row.supply .sd-nb-tag{color:var(--sell);}
+  .sd-nb-row.demand .sd-nb-tag{color:var(--buy);}
+  .sd-nb-range{font-size:13px;font-weight:700;color:var(--ink);}
+  .sd-nb-meta{font-size:10.5px;color:var(--ink-soft);flex-basis:100%;}
+  .sd-nb-price{font-family:var(--mono);font-size:11px;text-align:center;color:var(--ink-faint-solid);padding:3px 0;border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);margin-bottom:4px;}
 
   /* ---- kartu kecil "Estimasi Pembeli vs Penjual" di dalam Zona Supply/Demand ---- */
   .sd-buyer-card{
@@ -2562,11 +2574,11 @@
   </header>
 
   <div class="quick-nav" id="quick-nav">
-    <button type="button" class="quick-nav-btn" data-target="ta-card" title="Analisa Teknikal">
-      <svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19V13M22 19V8"/></svg>
-    </button>
     <button type="button" class="quick-nav-btn" data-target="cal-card" title="Kalender Ekonomi">
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+    </button>
+    <button type="button" class="quick-nav-btn" data-target="ta-card" title="Analisa Teknikal">
+      <svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19V13M22 19V8"/></svg>
     </button>
     <button type="button" class="quick-nav-btn" data-target="transaksi-section" title="Transaksi">
       <svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg>
@@ -2575,6 +2587,20 @@
     <button type="button" class="quick-nav-btn" data-target="jurnal-section" title="Jurnal Trading">
       <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/></svg>
     </button>
+  </div>
+
+  <div class="cal-card" id="cal-card">
+    <div class="chart-card-header">
+      <span class="chart-card-label">Kalender Ekonomi USA</span>
+      <button type="button" class="cal-card-toggle" id="cal-toggle-btn">
+        <span id="cal-toggle-text">Lihat 1 Minggu</span>
+        <span class="cal-toggle-arrow">▾</span>
+      </button>
+    </div>
+    <div class="cal-widget-container" id="cal-widget-container">
+      <div id="cal-widget-inner"></div>
+    </div>
+    <div class="cal-card-hint" id="cal-card-hint">Menampilkan 1 rilis berdampak tinggi terdekat — klik "Lihat 1 Minggu" untuk kalender penuh.</div>
   </div>
 
   <div class="chart-card" id="live-chart-section">
@@ -2672,7 +2698,7 @@
       <span class="chart-card-label">Zona Supply/Demand</span>
       <span class="chart-card-pair" id="sd-pair-label">—</span>
       <button type="button" class="mini-info-btn" id="sd-info-btn" title="Tentang Zona Supply/Demand" aria-label="Tentang Zona Supply/Demand">?</button>
-      <div class="mini-info-popup" id="sd-info-popup">Zona dicari dari histori candle harian ~6-8 bulan terakhir: harga dikelompokkan ke beberapa rentang, lalu dipilih rentang dengan aktivitas transaksi (volume/frekuensi) tertinggi yang paling dekat dari harga sekarang. Estimasi Pembeli/Penjual dihitung dari arah &amp; besar pergerakan candle yang singgah khusus di zona terpilih (dibobot volume asli kalau tersedia) — proksi, bukan data order book/pembeli-penjual sungguhan.</div>
+      <div class="mini-info-popup" id="sd-info-popup">Zona dicari dari histori candle harian ~6-8 bulan terakhir: harga dikelompokkan ke beberapa rentang, lalu dipilih rentang dengan aktivitas transaksi (volume/frekuensi) tertinggi yang paling dekat dari harga sekarang. Estimasi Pembeli/Penjual dihitung dari arah &amp; besar pergerakan candle yang singgah khusus di zona terpilih (dibobot volume asli kalau tersedia) — proksi, bukan data order book/pembeli-penjual sungguhan. Selain zona terdekat, selalu dicari 2 zona: Supply (menahan harga naik, di atas harga) dan Demand (menahan harga turun, di bawah harga), sebagai acuan Buy atau Sell. Kalau di satu sisi tidak ada zona signifikan, dicari zona terdekat dengan ambang lebih longgar dan diberi tanda &quot;zona lemah&quot;.</div>
     </div>
     <div class="ta-loading-wrap hidden" id="sd-loading-wrap">
       <div class="ta-loading-bar"><div class="ta-loading-fill" id="sd-loading-fill"></div></div>
@@ -2701,21 +2727,8 @@
       <div class="sd-buyer-bar-wrap"><div class="ta-ratio-buy" id="sd-buyer-bar" style="width:50%;"></div><div class="ta-ratio-sell" id="sd-seller-bar" style="width:50%;"></div></div>
       <span class="sd-buyer-dominant neutral" id="sd-buyer-dominant"></span>
     </div>
+    <div class="sd-neighbors" id="sd-neighbors"></div>
     <button type="button" class="ai-refresh-btn" id="sd-generate-btn" style="margin-top:10px;">Generate</button>
-  </div>
-
-  <div class="cal-card" id="cal-card">
-    <div class="chart-card-header">
-      <span class="chart-card-label">Kalender Ekonomi USA</span>
-      <button type="button" class="cal-card-toggle" id="cal-toggle-btn">
-        <span id="cal-toggle-text">Lihat 1 Minggu</span>
-        <span class="cal-toggle-arrow">▾</span>
-      </button>
-    </div>
-    <div class="cal-widget-container" id="cal-widget-container">
-      <div id="cal-widget-inner"></div>
-    </div>
-    <div class="cal-card-hint" id="cal-card-hint">Menampilkan 1 rilis berdampak tinggi terdekat — klik "Lihat 1 Minggu" untuk kalender penuh.</div>
   </div>
 
   <div class="input-card" id="transaksi-section">
@@ -2817,7 +2830,7 @@
       <label for="live-pct-btn">Auto</label>
       <button type="button" class="live-pct-btn" id="live-pct-btn">Live Detect</button>
     </div>
-    <div class="pct-live-note" id="pct-live-note">Pilih rentang waktu &amp; klik "Live Detect" untuk deteksi pergerakan maksimal harga otomatis &nbsp;·&nbsp; SL &amp; TP1 jadi <b>2×</b>, TP2 <b>2.5×</b>, TP3 <b>3×</b> dari persentase pergerakan itu</div>
+    <div class="pct-live-note" id="pct-live-note">Pilih rentang waktu &amp; klik "Live Detect" untuk deteksi pergerakan maksimal harga otomatis &nbsp;·&nbsp; SL &amp; TP1 jadi <b>2×</b>, TP2 <b>2.5×</b>, TP3 <b>3×</b> dari persentase pergerakan itu &nbsp;·&nbsp; kalau Harga Entry masih kosong, otomatis terisi harga live</div>
   </div>
 
   <div class="ai-overlay" id="ai-overlay">
@@ -2836,14 +2849,14 @@
 
   <div class="scroll-float-nav" id="scroll-float-nav">
     <div class="shortcut-menu" id="shortcut-menu">
+      <div class="shortcut-item" data-target="cal-card" title="Kalender Ekonomi" aria-label="Kalender Ekonomi">
+        <span class="shortcut-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      </div>
       <div class="shortcut-item" data-target="live-chart-section" title="Live Chart" aria-label="Live Chart">
         <span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
       </div>
       <div class="shortcut-item" data-target="ta-card" title="Analisa Teknikal" aria-label="Analisa Teknikal">
         <span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19V13M22 19V8"/></svg></span>
-      </div>
-      <div class="shortcut-item" data-target="cal-card" title="Kalender Ekonomi" aria-label="Kalender Ekonomi">
-        <span class="shortcut-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
       </div>
       <div class="shortcut-item" data-target="transaksi-section" title="Kalkulator" aria-label="Kalkulator">
         <span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg></span>
@@ -3002,7 +3015,7 @@
   <div class="app-info-overlay" id="app-info-overlay">
     <div class="app-info-panel">
       <button type="button" class="app-info-close" id="app-info-close" aria-label="Tutup">✕</button>
-      <h2 class="app-info-title">Trading <em>Assistance</em> <span class="app-info-version">V1.0</span></h2>
+      <h2 class="app-info-title">Trading <em>Assistance</em> <span class="app-info-version">V1.5</span></h2>
       <p class="app-info-subtitle">In Development by Tech Corner</p>
       <div class="app-info-dev">
         <p class="app-info-dev-label">Developer</p>
@@ -3126,7 +3139,7 @@ const CALC_MODE_NOTES = {
 
 // ---- penjelasan lebih lengkap tiap mode hitung, ditampilkan lewat popup tombol "?" di sebelah toggle mode ----
 const CALC_MODE_INFO = {
-  pct: 'Mode By Percentage: SL &amp; TP dihitung sebagai persentase tetap dari harga entry (default SL 1%, TP1 1%, TP2 1.5%, TP3 2%). Klik "Live Detect" untuk mendeteksi pergerakan harga maksimal secara otomatis dari histori candle sesuai rentang waktu yang dipilih (15M/1H/4H/1D) — SL &amp; TP1 lalu jadi 2×, TP2 2.5×, TP3 3× dari persentase pergerakan itu.',
+  pct: 'Mode By Percentage: SL &amp; TP dihitung sebagai persentase tetap dari harga entry (default SL 1%, TP1 1%, TP2 1.5%, TP3 2%). Klik "Live Detect" untuk mendeteksi pergerakan harga maksimal secara otomatis dari histori candle sesuai rentang waktu yang dipilih (15M/1H/4H/1D) — SL &amp; TP1 lalu jadi 2×, TP2 2.5×, TP3 3× dari persentase pergerakan itu &nbsp;·&nbsp; kalau Harga Entry masih kosong, otomatis terisi harga live.',
   fibo: 'Mode Fibonacci: SL &amp; TP dihitung dari level retracement/extension Fibonacci berdasarkan titik Swing High &amp; Swing Low. SL ditaruh di swing lawan (+ buffer), TP1 di 100% (swing seberang), TP2 di ekstensi 127.2%, TP3 di ekstensi 161.8%. Isi swing high/low manual dari chart, atau klik "Live Detect" untuk mencari swing struktural terbaru secara otomatis.',
   ai: 'Mode AI: Entry, SL &amp; TP diisi otomatis dari rekomendasi AI berdasarkan analisis teknikal, fundamental &amp; sentimen pasar terkini. Pilih "Fast" untuk analisis cepat atau "Deep" untuk analisis lebih menyeluruh, lalu klik "Generate" — bukan nasihat finansial, selalu kombinasikan dengan analisis &amp; manajemen risiko sendiri.'
 };
@@ -4148,39 +4161,79 @@ function computeSupplyDemandZone(bars, lastPrice){
   const threshold = meanWeight + stdev * 0.5; // ambang "signifikan" -- di atas rata-rata + separuh deviasi
 
   // gabungkan bucket berdekatan yg bobotnya di atas ambang jadi satu "zona"
-  const zones = [];
-  let cur = null;
-  for (let i = 0; i < SD_BUCKETS; i++){
-    if (weights[i] >= threshold && weights[i] > 0){
-      if (!cur) cur = { startIdx: i, endIdx: i, weight: 0, touches: 0, buyWeight: 0, sellWeight: 0, visitStart: null, visitEnd: null };
-      cur.endIdx = i;
-      cur.weight += weights[i];
-      cur.touches += counts[i];
-      cur.buyWeight += buyWeights[i];
-      cur.sellWeight += sellWeights[i];
-      if (bucketFirstTime[i] !== null && (cur.visitStart === null || bucketFirstTime[i] < cur.visitStart)) cur.visitStart = bucketFirstTime[i];
-      if (bucketLastTime[i] !== null && (cur.visitEnd === null || bucketLastTime[i] > cur.visitEnd)) cur.visitEnd = bucketLastTime[i];
-    } else if (cur){
-      zones.push(cur);
-      cur = null;
-    }
-  }
-  if (cur) zones.push(cur);
-  if (!zones.length) return null;
-
-  zones.forEach(z => {
+  // (bisa dibatasi ke rentang bucket tertentu -- dipakai utk mencari zona di satu sisi harga)
+  const finalizeZone = z => {
     z.low = lo + z.startIdx * bucketSize;
     z.high = lo + (z.endIdx + 1) * bucketSize;
     const nearEdge = lastPrice < z.low ? z.low : (lastPrice > z.high ? z.high : lastPrice);
     z.distance = Math.abs(nearEdge - lastPrice);
     z.inside = lastPrice >= z.low && lastPrice <= z.high;
-  });
+    return z;
+  };
+  const buildZones = (thr, fromIdx, toIdx) => {
+    const out = [];
+    let cur = null;
+    for (let i = fromIdx; i <= toIdx; i++){
+      if (weights[i] >= thr && weights[i] > 0){
+        if (!cur) cur = { startIdx: i, endIdx: i, weight: 0, touches: 0, buyWeight: 0, sellWeight: 0, visitStart: null, visitEnd: null };
+        cur.endIdx = i;
+        cur.weight += weights[i];
+        cur.touches += counts[i];
+        cur.buyWeight += buyWeights[i];
+        cur.sellWeight += sellWeights[i];
+        if (bucketFirstTime[i] !== null && (cur.visitStart === null || bucketFirstTime[i] < cur.visitStart)) cur.visitStart = bucketFirstTime[i];
+        if (bucketLastTime[i] !== null && (cur.visitEnd === null || bucketLastTime[i] > cur.visitEnd)) cur.visitEnd = bucketLastTime[i];
+      } else if (cur){
+        out.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) out.push(cur);
+    return out.map(finalizeZone);
+  };
+  const zones = buildZones(threshold, 0, SD_BUCKETS - 1);
+  if (!zones.length) return null;
 
   // urutkan: TERDEKAT dari harga sekarang menang dulu, kalau seri baru bobot lebih besar menang
   zones.sort((a, b) => (a.distance - b.distance) || (b.weight - a.weight));
   const chosen = zones[0];
 
   const type = chosen.inside ? 'inside' : (chosen.high <= lastPrice ? 'demand' : 'supply');
+  // V1.3: SELALU cari dua zona -- Supply (menahan harga naik, di atas) & Demand (menahan harga turun, di bawah).
+  // Pertama pakai zona signifikan yg ada; kalau di satu sisi tidak ada, ambang dilonggarkan khusus sisi itu
+  // (hanya bucket di sisi tsb) sampai ketemu zona terdekat. Zona hasil pelonggaran ditandai relaxed (zona lemah).
+  let pIdx = Math.floor((lastPrice - lo) / bucketSize);
+  if (pIdx < 0) pIdx = -1;
+  if (pIdx >= SD_BUCKETS) pIdx = SD_BUCKETS;
+  const findSide = isAbove => {
+    const strict = zones.filter(z => isAbove ? z.low > lastPrice : z.high < lastPrice);
+    if (strict.length){
+      strict.sort(isAbove ? ((a, b) => a.low - b.low) : ((a, b) => b.high - a.high));
+      return { z: strict[0], relaxed: false };
+    }
+    const from = isAbove ? pIdx + 1 : 0;
+    const to = isAbove ? SD_BUCKETS - 1 : pIdx - 1;
+    if (from > to) return null;
+    for (const k of [0.25, 0, -0.5, -Infinity]){
+      const thr = k === -Infinity ? Number.MIN_VALUE : meanWeight + stdev * k;
+      const cand = buildZones(thr, from, to).filter(z => isAbove ? z.low > lastPrice : z.high < lastPrice);
+      if (cand.length){
+        cand.sort(isAbove ? ((a, b) => a.low - b.low) : ((a, b) => b.high - a.high));
+        return { z: cand[0], relaxed: true };
+      }
+    }
+    return null;
+  };
+  const toZoneInfo = (r, isAbove) => {
+    const z = r.z;
+    const bs = z.buyWeight + z.sellWeight;
+    const bp = bs > 0 ? Math.round((z.buyWeight / bs) * 100) : 50;
+    const dist = isAbove ? z.low - lastPrice : lastPrice - z.high;
+    return { low: z.low, high: z.high, touches: z.touches, pctOfTotal: Math.round((z.weight / totalWeight) * 100), buyerPct: bp, sellerPct: 100 - bp, periodStart: z.visitStart, periodEnd: z.visitEnd, relaxed: r.relaxed, dist, distPct: lastPrice ? (dist / lastPrice) * 100 : 0 };
+  };
+  const aboveR = findSide(true), belowR = findSide(false);
+  const zonesAbove = aboveR ? [toZoneInfo(aboveR, true)] : [];  // 1 zona supply di atas harga
+  const zonesBelow = belowR ? [toZoneInfo(belowR, false)] : []; // 1 zona demand di bawah harga
   const pctOfTotal = Math.round((chosen.weight / totalWeight) * 100);
   // estimasi "banyaknya pembeli vs penjual" DI DALAM zona ini saja (bukan seluruh histori) --
   // dari total bobot tekanan naik (buyWeight) vs turun (sellWeight) candle-candle yg singgah di zona ini.
@@ -4189,6 +4242,9 @@ function computeSupplyDemandZone(bars, lastPrice){
   const sellerPct = 100 - buyerPct;
 
   return {
+    lastPrice,
+    zonesAbove,         // 1 zona supply terdekat di atas harga
+    zonesBelow,         // 1 zona demand terdekat di bawah harga
     low: chosen.low,
     high: chosen.high,
     type,               // 'demand' (di bawah harga) | 'supply' (di atas harga) | 'inside' (harga sedang di dalam zona)
@@ -4701,7 +4757,7 @@ function formatLivePctTime(ts){
 function resetLivePct(){
   livePctState = null;
   pctLiveNote.classList.remove('warn');
-  pctLiveNote.innerHTML = 'Pilih rentang waktu &amp; klik "Live Detect" untuk deteksi pergerakan maksimal harga otomatis &nbsp;·&nbsp; SL &amp; TP1 jadi <b>2×</b>, TP2 <b>2.5×</b>, TP3 <b>3×</b> dari persentase pergerakan itu';
+  pctLiveNote.innerHTML = 'Pilih rentang waktu &amp; klik "Live Detect" untuk deteksi pergerakan maksimal harga otomatis &nbsp;·&nbsp; SL &amp; TP1 jadi <b>2×</b>, TP2 <b>2.5×</b>, TP3 <b>3×</b> dari persentase pergerakan itu &nbsp;·&nbsp; kalau Harga Entry masih kosong, otomatis terisi harga live';
   updateCalcModeNote();
 }
 
@@ -4739,7 +4795,7 @@ function isLivePctCacheFresh(pairKey, tf){
   const cached = readBarsCache(pairKey, tf);
   return !!(cached && (Date.now() - cached.fetchedAt) < TA_CACHE_TTL_MS);
 }
-async function detectLivePercentage(forceRefresh){
+async function detectLivePercentage(forceRefresh, fillEntry){
   const pairKey = pairInput.value;
   const tf = livePctTf;
   const tfCfg = LIVE_PCT_TIMEFRAMES[tf];
@@ -4813,6 +4869,16 @@ async function detectLivePercentage(forceRefresh){
       stale, staleAt,
     };
 
+    // V1.5: klik manual Live Detect & Harga Entry masih kosong -> isi otomatis dgn harga live (harga
+    // acuan yg sama dgn perhitungan % di atas), supaya user tidak perlu scroll ke atas isi Entry dulu.
+    // Tidak diisi kalau data basi (sumber live gagal) -- harga basi bukan harga live.
+    let entryAutoFilled = null;
+    if (fillEntry && !stale && !hargaInput.value.trim() && result.lastPrice > 0){
+      const decEntry = Math.max(0, Math.min(6, parseInt(desimalInput.value || '2', 10)));
+      entryAutoFilled = rawFmt(result.lastPrice, decEntry);
+      hargaInput.value = entryAutoFilled;
+    }
+
     const highSign = pctFromHighToNow >= 0 ? '+' : '';
     const lowSign = pctFromLowToNow >= 0 ? '+' : '';
     const staleTag = stale
@@ -4826,6 +4892,7 @@ async function detectLivePercentage(forceRefresh){
       + `<br><span style="color:var(--buy);">▲</span> Tertinggi <b>${rawFmt(maxHigh, parseInt(desimalInput.value || '2', 10))}</b> pada <b>${formatLivePctTime(maxHighTime)}</b> (${highSign}${pctFromHighToNow.toFixed(2)}% ke harga sekarang)`
       + `<br><span style="color:var(--sell);">▼</span> Terendah <b>${rawFmt(minLow, parseInt(desimalInput.value || '2', 10))}</b> pada <b>${formatLivePctTime(minLowTime)}</b> (${lowSign}${pctFromLowToNow.toFixed(2)}% ke harga sekarang)`;
     updateCalcModeNote();
+    if (entryAutoFilled) pctLiveNote.innerHTML += `<br>✔ Harga Entry belum diisi → otomatis terisi harga live <b>${entryAutoFilled}</b>`;
 
     render();
     livePctBtn.classList.toggle('applied', !stale);
@@ -4843,7 +4910,7 @@ async function detectLivePercentage(forceRefresh){
   }
 }
 
-livePctBtn.addEventListener('click', () => detectLivePercentage(true)); // klik manual selalu paksa fetch baru
+livePctBtn.addEventListener('click', () => detectLivePercentage(true, true)); // klik manual: selalu paksa fetch baru + isi Harga Entry otomatis kalau masih kosong
 
 // jeda sebelum Live Detect nembak fetch sendiri, KHUSUS utk XAUUSD/XAGUSD -- supaya tidak
 // berebut proxy CORS gratis yang sama dgn burst fetch Analisa Teknikal (updateTechnicalAnalysis/
@@ -5328,7 +5395,7 @@ let lcResizeObserver = null;
 let lcRefreshTimer = null;
 let lcRenderToken = 0;
 let lcPriceLines = [];
-let lcSdAreaSeries = null; // area transparan zona Supply/Demand (hasil klik Generate) di chart mode Analitic
+let lcSdAreaSeries = []; // (V1.1: array, bisa >1 zona) area transparan zona Supply/Demand (hasil klik Generate) di chart mode Analitic
 
 // gambar/segarkan garis Entry + SL/TP1/TP2/TP3 (BUY & SELL) di chart mode Analitic,
 // mengikuti mode kalkulasi yang sedang aktif (Percentage/Fibonacci/AI) -- dipanggil dari
@@ -5406,10 +5473,10 @@ function updateChartLevels(){
 
 // hapus area zona Supply/Demand yg mungkin sudah tergambar di chart Analitic
 function clearSdZoneArea(){
-  if (lcSdAreaSeries && lcChart){
-    try { lcChart.removeSeries(lcSdAreaSeries); } catch(e){}
+  if (lcChart){
+    (lcSdAreaSeries || []).forEach(sr => { try { lcChart.removeSeries(sr); } catch(e){} });
   }
-  lcSdAreaSeries = null;
+  lcSdAreaSeries = [];
 }
 
 // gambar/segarkan area TRANSPARAN zona Supply/Demand (hasil klik Generate) di atas chart mode
@@ -5425,28 +5492,33 @@ function updateSdZoneArea(){
   const seriesData = typeof lcSeries.data === 'function' ? lcSeries.data() : null;
   if (!seriesData || seriesData.length < 1) return;
 
-  // hijau (demand -- menahan turun) / merah (supply -- menahan naik) / amber (harga sedang di dalam zona)
-  const rgb = zone.type === 'demand' ? '43, 104, 74' : zone.type === 'supply' ? '168, 70, 44' : '169, 118, 31';
+  // merah = supply (di atas harga), hijau = demand (di bawah harga), amber = harga di dalam zona
+  const layers = [];
+  (zone.zonesAbove || []).forEach((z, i) => layers.push({ z, rgb: '168, 70, 44', alpha: 0.16 }));
+  (zone.zonesBelow || []).forEach((z, i) => layers.push({ z, rgb: '43, 104, 74', alpha: 0.16 }));
+  if (zone.type === 'inside') layers.push({ z: zone, rgb: '169, 118, 31', alpha: 0.16 });
 
-  lcSdAreaSeries = lcChart.addBaselineSeries({
-    baseValue: { type: 'price', price: zone.low },
-    topFillColor1: `rgba(${rgb}, 0.16)`,
-    topFillColor2: `rgba(${rgb}, 0.16)`,
-    topLineColor: `rgba(${rgb}, 0.4)`,
-    lineWidth: 1,
-    bottomFillColor1: 'rgba(0,0,0,0)',
-    bottomFillColor2: 'rgba(0,0,0,0)',
-    bottomLineColor: 'rgba(0,0,0,0)',
-    priceLineVisible: false,
-    lastValueVisible: false,
-    crosshairMarkerVisible: false
-  });
   const firstTime = seriesData[0].time;
   const lastTime = seriesData[seriesData.length - 1].time;
-  const points = firstTime === lastTime
-    ? [{ time: firstTime, value: zone.high }]
-    : [{ time: firstTime, value: zone.high }, { time: lastTime, value: zone.high }];
-  lcSdAreaSeries.setData(points);
+  layers.forEach(({ z, rgb, alpha }) => {
+    const sr = lcChart.addBaselineSeries({
+      baseValue: { type: 'price', price: z.low },
+      topFillColor1: `rgba(${rgb}, ${alpha})`,
+      topFillColor2: `rgba(${rgb}, ${alpha})`,
+      topLineColor: `rgba(${rgb}, ${Math.min(0.4, alpha * 2.5)})`,
+      lineWidth: 1,
+      bottomFillColor1: 'rgba(0,0,0,0)',
+      bottomFillColor2: 'rgba(0,0,0,0)',
+      bottomLineColor: 'rgba(0,0,0,0)',
+      priceLineVisible: false,
+      lastValueVisible: false,
+      crosshairMarkerVisible: false
+    });
+    sr.setData(firstTime === lastTime
+      ? [{ time: firstTime, value: z.high }]
+      : [{ time: firstTime, value: z.high }, { time: lastTime, value: z.high }]);
+    lcSdAreaSeries.push(sr);
+  });
 }
 
 function fmtOhlcPrice(n){
@@ -5471,7 +5543,7 @@ function teardownAnalyticChart(){
   if (lcResizeObserver){ lcResizeObserver.disconnect(); lcResizeObserver = null; }
   if (lcChart){ lcChart.remove(); lcChart = null; lcSeries = null; }
   lcPriceLines = []; // sudah ikut lenyap bareng lcChart.remove(), tinggal kosongkan referensinya
-  lcSdAreaSeries = null; // idem -- area zona SD ikut lenyap bareng lcChart.remove()
+  lcSdAreaSeries = []; // idem -- area zona SD ikut lenyap bareng lcChart.remove()
   lcRenderToken++; // batalkan fetch data yg masih berjalan
   tvChartInner.innerHTML = '';
   updateOhlcBadge(null);
@@ -5881,11 +5953,25 @@ const sdTypeBadgeEl = document.getElementById('sd-type-badge');
 const sdZoneRangeEl = document.getElementById('sd-zone-range');
 const sdZoneMetaEl = document.getElementById('sd-zone-meta');
 const sdPeriodEl = document.getElementById('sd-period');
+const sdNeighborsEl = document.getElementById('sd-neighbors');
 const sdBuyerPctEl = document.getElementById('sd-buyer-pct');
 const sdSellerPctEl = document.getElementById('sd-seller-pct');
 const sdBuyerBar = document.getElementById('sd-buyer-bar');
 const sdSellerBar = document.getElementById('sd-seller-bar');
 const sdBuyerDominantEl = document.getElementById('sd-buyer-dominant');
+// V1.2: 1 zona Supply terdekat di atas & 1 zona Demand terdekat di bawah harga sekarang
+function renderSdNeighbors(zone, dec){
+  if (!sdNeighborsEl) return;
+  if (!zone){ sdNeighborsEl.innerHTML = ''; return; }
+  const row = (z, cls, tag) => `<div class="sd-nb-row ${cls}"><span class="sd-nb-tag">${tag}</span><span class="sd-nb-range">${rawFmt(z.high, dec)} — ${rawFmt(z.low, dec)}</span><span class="sd-nb-meta">jarak ${rawFmt(z.dist, dec)} (${z.distPct.toFixed(2)}%) · ${z.touches} candle · ${z.pctOfTotal}% aktivitas · ${z.buyerPct}% Pembeli / ${z.sellerPct}% Penjual${z.relaxed ? ' · zona lemah' : ''}</span></div>`;
+  const empty = (cls, tag, txt) => `<div class="sd-nb-row ${cls}"><span class="sd-nb-tag">${tag}</span><span class="sd-nb-meta" style="flex-basis:auto;">${txt}</span></div>`;
+  const a = (zone.zonesAbove || [])[0], b = (zone.zonesBelow || [])[0];
+  sdNeighborsEl.innerHTML = `<div class="sd-nb-title">Zona Supply &amp; Demand (atas &amp; bawah harga)</div>`
+    + (a ? row(a, 'supply', 'Supply ▲ atas') : empty('supply', 'Supply ▲ atas', 'tidak ada data histori di atas harga'))
+    + `<div class="sd-nb-price">Harga sekarang ${rawFmt(zone.lastPrice, dec)}</div>`
+    + (b ? row(b, 'demand', 'Demand ▼ bawah') : empty('demand', 'Demand ▼ bawah', 'tidak ada data histori di bawah harga'));
+}
+
 function renderSdBuyerSeller(buyerPct, sellerPct, title){
   sdBuyerPctEl.textContent = (typeof buyerPct === 'number') ? `${buyerPct}%` : '—';
   sdSellerPctEl.textContent = (typeof sellerPct === 'number') ? `${sellerPct}%` : '—';
@@ -6251,6 +6337,7 @@ function resetSupplyDemandDisplay(){
   sdZoneMetaEl.textContent = '';
   sdPeriodEl.textContent = '';
   renderSdBuyerSeller(null, null);
+  renderSdNeighbors(null);
   sdHasResult = false;
   sdGenerateBtn.disabled = false;
   sdGenerateBtn.classList.remove('loading');
@@ -6321,6 +6408,7 @@ async function updateSupplyDemand(){
     sdZoneMetaEl.textContent = `${zone.pctOfTotal}% dari total aktivitas histori (${weightLabel}) · disinggahi ${zone.touches} candle harian`;
     sdPeriodEl.textContent = `Disinggahi: ${formatSdDate(zone.periodStart)} – ${formatSdDate(zone.periodEnd)}`;
     renderSdBuyerSeller(zone.buyerPct, zone.sellerPct, zone.hasVolume ? 'Dibobot volume asli' : 'Dibobot besar pergerakan harga (tanpa volume)');
+    renderSdNeighbors(zone, dec);
     sdHasResult = true;
     currentSdZone = zone;
     updateSdZoneArea(); // tampilkan area transparan zona ini di chart Analitic (kalau sedang aktif)
@@ -6336,6 +6424,7 @@ async function updateSupplyDemand(){
     sdZoneMetaEl.textContent = '';
     sdPeriodEl.textContent = '';
     renderSdBuyerSeller(null, null);
+    renderSdNeighbors(null);
     sdHasResult = false;
     currentSdZone = null;
     updateSdZoneArea(); // bersihkan area lama (kalau ada) krn generate ulang ini gagal
@@ -7256,6 +7345,8 @@ function renderAiResult(data){
         <p class="ai-section-body">${rawFmt(z.high, dec)} — ${rawFmt(z.low, dec)} &nbsp;·&nbsp; <span class="ai-mini-badge ${badgeCls}">${typeLabel}</span> &nbsp;·&nbsp; disinggahi ${z.touches} candle (${z.pctOfTotal}% dari total aktivitas histori)</p>
         <p class="ai-section-body" style="margin-top:6px;">Estimasi tekanan di zona ini: ${buyerPct}% Pembeli / ${sellerPct}% Penjual (${weightNote})</p>
         <div class="ta-ratio-bar"><div class="ta-ratio-buy" style="width:${buyerPct}%;"></div><div class="ta-ratio-sell" style="width:${sellerPct}%;"></div></div>
+        ${(z.zonesAbove || []).length ? `<p class="ai-section-body" style="margin-top:6px;">Supply di atas: ${z.zonesAbove.map(n => `${rawFmt(n.high, dec)} — ${rawFmt(n.low, dec)}`).join(' &nbsp;|&nbsp; ')}</p>` : ''}
+        ${(z.zonesBelow || []).length ? `<p class="ai-section-body" style="margin-top:2px;">Demand di bawah: ${z.zonesBelow.map(n => `${rawFmt(n.high, dec)} — ${rawFmt(n.low, dec)}`).join(' &nbsp;|&nbsp; ')}</p>` : ''}
       </div>`;
   }
 
@@ -7402,7 +7493,13 @@ function buildLocalSdContext(pairKey, dec){
   if (!currentSdZone) return null;
   const z = currentSdZone;
   const typeLabel = z.type === 'demand' ? 'Demand (menahan turun)' : z.type === 'supply' ? 'Supply (menahan naik)' : 'Harga sedang di dalam zona';
-  return `- Zona Supply/Demand historis (candle harian 6-8 bulan): ${rawFmt(z.high, dec)} — ${rawFmt(z.low, dec)}, tipe: ${typeLabel}, disinggahi ${z.touches} candle (${z.pctOfTotal}% dari total aktivitas histori), estimasi tekanan di zona ini: ${z.buyerPct}% Pembeli / ${z.sellerPct}% Penjual`;
+  return `- Zona Supply/Demand historis (candle harian 6-8 bulan): ${rawFmt(z.high, dec)} — ${rawFmt(z.low, dec)}, tipe: ${typeLabel}, disinggahi ${z.touches} candle (${z.pctOfTotal}% dari total aktivitas histori), estimasi tekanan di zona ini: ${z.buyerPct}% Pembeli / ${z.sellerPct}% Penjual`
+    + sdNeighborsText(z, dec);
+}
+function sdNeighborsText(z, dec){
+  const f = (arr, name) => (arr || []).map((n, i) => `${name}: ${rawFmt(n.high, dec)} — ${rawFmt(n.low, dec)} (jarak ${n.distPct.toFixed(2)}%, ${n.buyerPct}% Pembeli / ${n.sellerPct}% Penjual${n.relaxed ? ', zona lemah' : ''})`).join('; ');
+  const a = f(z.zonesAbove, 'Supply'), b = f(z.zonesBelow, 'Demand');
+  return (a ? `\n- Zona Supply terdekat di atas harga: ${a}` : '') + (b ? `\n- Zona Demand terdekat di bawah harga: ${b}` : '');
 }
 
 function buildLocalDataSection(taContext, sdContext){
